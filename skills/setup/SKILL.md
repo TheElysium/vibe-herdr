@@ -29,7 +29,7 @@ installed plugin folder. On non-Windows, skip this step (the hooks fall back
 to writing OSC 7501 to `/dev/tty`).
 
 ```bash
-cd "$PLUGIN"
+cd "$PLUGIN/hooks"
 case "$(uname -s)" in
   MINGW* | MSYS* | CYGWIN*)
     csc=""
@@ -38,7 +38,9 @@ case "$(uname -s)" in
       [ -f "$c" ] && csc="$c" && break
     done
     if [ -n "$csc" ]; then
-      "$csc" -nologo -optimize+ -out:hooks/herdr-osc.exe hooks/herdr-osc.cs &&
+      # Compile from the hooks dir with bare filenames: csc chokes on
+      # MSYS-converted relative paths like "hooks/herdr-osc.cs".
+      "$csc" -nologo -optimize+ -out:herdr-osc.exe herdr-osc.cs &&
         echo "compiled hooks/herdr-osc.exe"
     else
       echo "WARNING: csc.exe not found; OSC 7501 reports to the Herdr app will not work on Windows." >&2
@@ -69,10 +71,11 @@ Then `programs.json`:
 Skip the whole step when `~/.vibe/hooks.toml` has no `herdr-` hooks and the
 files below are gone. Otherwise, back up `~/.vibe/hooks.toml` to
 `hooks.toml.bak`, remove every `[[hooks]]` block whose `name` starts with
-`herdr-`, and delete `~/.vibe/hooks/herdr-agent-state.sh`,
-`herdr-subagents.sh`, `herdr-sub-mirror.sh`, `herdr-osc.cs`,
-`herdr-osc.exe`, the stale state files `~/.vibe/hooks/.herdr-*` and the
-`~/.vibe/hooks/.herdr-subs/` directory.
+`herdr-`, and delete the legacy `herdr-*` files from `~/.vibe/hooks/`
+(`herdr-agent-state.sh` and any `.ps1` variant, `herdr-subagents.sh`,
+`herdr-sub-mirror.sh`, `herdr-osc.cs`, `herdr-osc.exe`), plus the stale
+state files `~/.vibe/hooks/.herdr-*` and the `~/.vibe/hooks/.herdr-subs/`
+directory. Never touch the other hooks (`shunt`, agent-workflow, etc.).
 
 Deterministic block removal (Git Bash, needs python):
 
