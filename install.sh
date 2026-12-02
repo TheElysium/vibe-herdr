@@ -12,7 +12,10 @@ echo "Installing vibe-herdr into $hooks_dir"
 mkdir -p "$hooks_dir"
 cp "$src_dir/hooks/herdr-agent-state.sh" "$hooks_dir/"
 cp "$src_dir/hooks/herdr-osc.cs" "$hooks_dir/"
-chmod +x "$hooks_dir/herdr-agent-state.sh" 2>/dev/null || true
+cp "$src_dir/hooks/herdr-subagents.sh" "$hooks_dir/"
+cp "$src_dir/hooks/herdr-sub-mirror.sh" "$hooks_dir/"
+chmod +x "$hooks_dir/herdr-agent-state.sh" "$hooks_dir/herdr-subagents.sh" \
+        "$hooks_dir/herdr-sub-mirror.sh" 2>/dev/null || true
 
 # Windows: compile the CONOUT$ OSC writer with the .NET Framework csc.
 case "$(uname -s)" in
@@ -103,6 +106,68 @@ timeout = 10.0
 description = "Release the Herdr pane when Vibe quits"
 EOF
   echo "Appended the herdr-* hooks to $hooks_toml (backup: hooks.toml.bak)"
+fi
+
+# Subagent mirrors: hook entries for the agents tree (idempotent via marker).
+if grep -q 'name = "herdr-sub-spawn"' "$hooks_toml" 2>/dev/null; then
+  echo "hooks.toml already has the herdr-sub-* hooks; nothing to add"
+else
+  cat >>"$hooks_toml" <<'EOF'
+
+[[hooks]]
+name = "herdr-sub-spawn"
+type = "pre_tool"
+match = "agents_spawn"
+command = "bash ~/.vibe/hooks/herdr-subagents.sh spawn"
+timeout = 10.0
+description = "Reserve a Herdr mirror terminal for a Vibe subagent"
+
+[[hooks]]
+name = "herdr-sub-spawn-result"
+type = "post_tool"
+match = "agents_spawn"
+command = "bash ~/.vibe/hooks/herdr-subagents.sh spawn-result"
+timeout = 10.0
+description = "Release a reserved Herdr mirror when the spawn failed"
+
+[[hooks]]
+name = "herdr-sub-start"
+type = "pre_agent"
+command = "bash ~/.vibe/hooks/herdr-subagents.sh start"
+timeout = 10.0
+description = "Start or refresh a subagent's Herdr mirror terminal"
+
+[[hooks]]
+name = "herdr-sub-end"
+type = "post_agent"
+command = "bash ~/.vibe/hooks/herdr-subagents.sh end"
+timeout = 10.0
+description = "Mark a subagent's Herdr mirror done"
+
+[[hooks]]
+name = "herdr-sub-notify"
+type = "notification"
+match = "re:approval_requested|question_asked"
+command = "bash ~/.vibe/hooks/herdr-subagents.sh notify"
+timeout = 10.0
+description = "Report a blocked Vibe subagent to its Herdr mirror"
+
+[[hooks]]
+name = "herdr-sub-tool"
+type = "post_tool"
+command = "bash ~/.vibe/hooks/herdr-subagents.sh tool"
+timeout = 10.0
+description = "Report a subagent working again to its Herdr mirror"
+
+[[hooks]]
+name = "herdr-sub-exit"
+type = "session_end"
+match = "exit"
+command = "bash ~/.vibe/hooks/herdr-subagents.sh exit"
+timeout = 10.0
+description = "End every subagent mirror when the Vibe session closes"
+EOF
+  echo "Appended the herdr-sub-* hooks to $hooks_toml"
 fi
 
 echo "Done. Restart any running Vibe session to activate the hooks."

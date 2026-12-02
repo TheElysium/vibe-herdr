@@ -40,11 +40,41 @@ bash install.sh
 
 `install.sh` copies the hooks into `~/.vibe/hooks/`, compiles `herdr-osc.exe`
 with `csc` (skipped on non-Windows, where hooks write to `/dev/tty`), backs up
-your `~/.vibe/hooks.toml`, and appends the six `herdr-*` hook entries if they
-are not already there. Restart any running Vibe session to pick them up.
+your `~/.vibe/hooks.toml`, and appends the `herdr-*` and `herdr-sub-*` hook
+entries if they are not already there. Restart any running Vibe session to
+pick them up.
 
-Uninstall: remove the `herdr-*` entries from `~/.vibe/hooks.toml` and the files
-`~/.vibe/hooks/herdr-agent-state.sh`, `herdr-osc.exe` (and `.cs`).
+Uninstall: remove the `herdr-*` and `herdr-sub-*` entries from
+`~/.vibe/hooks.toml` and the files `~/.vibe/hooks/herdr-agent-state.sh`,
+`herdr-subagents.sh`, `herdr-sub-mirror.sh`, `herdr-osc.exe` (and `.cs`).
+
+## Subagents in the agents tree
+
+Vibe subagents appear in Herdr's agents list nested under their parent agent,
+tree lines included, and mirror its state. Each `agents.spawn` reserves a
+mirror; when the subagent's first turn starts (its `pre_agent` event carries
+the spawn message), the hook starts a small Herdr terminal via `hc run`
+(`--bg --rm --no-notify`) parented to the Vibe pane — or to the spawning
+agent's own mirror for nested subagents — running `herdr-sub-mirror.sh`, which
+turns a state file into OSC 7501 reports (`app=vibe`, title = the subagent
+name). After the subagent's turn ends the mirror shows `done` for 15 s, then
+clears and the terminal removes itself; a follow-up turn recreates it
+(reuse). Spawns that are denied or fail leave no terminal behind.
+
+State lives under `~/.vibe/hooks/.herdr-subs/<session id>/` (pending
+reservations, session-to-mirror map, live state files) and is deleted when
+the session ends. Mirrors only exist for the Herdr app: inside the TUI
+(`HERDR_ENV=1`) the hooks do nothing.
+
+| Subagent event | Mirror state |
+|---|---|
+| `agents.spawn` (`pre_tool`) | reservation (no terminal yet) |
+| turn starts (`pre_agent`, payload has `parent_session_id`) | `working`, msg = prompt |
+| approval requested / question asked | `blocked` (permission/question) |
+| tool call ends a block | `working` |
+| turn ends (`post_agent`) | `done`, removed 15 s later |
+| spawn failed or denied | reservation released |
+| session ends | all mirrors end, state deleted |
 
 ## Sidebar icon (Mistral logo)
 
