@@ -80,3 +80,8 @@ outside Herdr.
   pane reports to that pane too.
 - `herdr-osc.exe` must be recompiled after editing `herdr-osc.cs` (see
   `install.sh`); the binary is deliberately not committed.
+
+## Trademark
+
+The Mistral logo (`config/mistral-vibe.svg`) is © Mistral AI, used here solely
+to identify the Mistral Vibe tool.
