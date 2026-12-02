@@ -32,6 +32,22 @@ case "$(uname -s)" in
     ;;
 esac
 
+# Herdr app: custom program entry (Mistral Vibe with the Mistral logo).
+herdr_app_cfg="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
+mkdir -p "$herdr_app_cfg/icons-user"
+cp "$src_dir/config/mistral-vibe.svg" "$herdr_app_cfg/icons-user/"
+if [ -f "$herdr_app_cfg/programs.json" ]; then
+  if grep -q '"vibe"' "$herdr_app_cfg/programs.json"; then
+    echo "programs.json already has a vibe entry; icon refreshed"
+  else
+    echo "NOTE: $herdr_app_cfg/programs.json exists; merge in the \"vibe\"" \
+         "entry from config/programs.json (icon is already installed)." >&2
+  fi
+else
+  cp "$src_dir/config/programs.json" "$herdr_app_cfg/"
+  echo "Installed programs.json (Mistral Vibe entry, applied live)"
+fi
+
 # Append the hook entries once (they carry the name herdr-session-start).
 if [ -f "$hooks_toml" ] && grep -q 'name = "herdr-session-start"' "$hooks_toml"; then
   echo "hooks.toml already has the herdr-* hooks; nothing to add"

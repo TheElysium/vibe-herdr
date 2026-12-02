@@ -1,0 +1,11 @@
+{
+  "programs": {
+    "vibe": {
+      "name": "Mistral Vibe",
+      "icon": "icons-user/mistral-vibe.svg",
+      "tint": false,
+      "tile": "#101014",
+      "match": ["mistral-vibe"]
+    }
+  }
+}

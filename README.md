@@ -46,6 +46,21 @@ are not already there. Restart any running Vibe session to pick them up.
 Uninstall: remove the `herdr-*` entries from `~/.vibe/hooks.toml` and the files
 `~/.vibe/hooks/herdr-agent-state.sh`, `herdr-osc.exe` (and `.cs`).
 
+## Sidebar icon (Mistral logo)
+
+The hooks report `app=vibe`; `install.sh` also installs a Herdr app program
+entry so panes running Vibe show the Mistral logo instead of the generic
+robot:
+
+- `~/.config/herdr-app/icons-user/mistral-vibe.svg` — the Mistral mark
+- `~/.config/herdr-app/programs.json` — the `vibe` entry (name
+  "Mistral Vibe", `tint: false` since the logo is multicolor, `tile: #101014`)
+
+Herdr applies `programs.json` live, no restart needed. If you already have a
+`programs.json`, merge the `vibe` entry from `config/programs.json` by hand
+(install.sh prints a note). Any SVG works: put it in `icons-user/` and point
+the entry's `icon` at it.
+
 ## How it works (Windows detail)
 
 Herdr core parses OSC 7501 sequences from a terminal's output stream. Vibe
