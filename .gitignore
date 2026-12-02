@@ -1,0 +1,5 @@
+# Compiled at install time by install.sh (Windows .NET Framework csc).
+herdr-osc.exe
+
+# Vibe hook state files (blocked->working recovery, per terminal)
+.herdr-*
