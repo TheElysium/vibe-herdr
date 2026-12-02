@@ -1,5 +1,5 @@
-# Compiled at install time by install.sh (Windows .NET Framework csc).
+# Compiled by the setup skill (vibe-herdr:setup) — never committed.
 herdr-osc.exe
 
-# Vibe hook state files (blocked->working recovery, per terminal)
-.herdr-*
+# Local Vibe usage data
+.usage/

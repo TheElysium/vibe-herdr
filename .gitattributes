@@ -1,0 +1,3 @@
+# shellcheck config must keep LF endings too
+*.sh text eol=lf
+.shellcheckrc text eol=lf

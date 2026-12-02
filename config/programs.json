@@ -1,11 +1,18 @@
 {
-  "programs": {
-    "vibe": {
-      "name": "Mistral Vibe",
-      "icon": "icons-user/mistral-vibe.svg",
-      "tint": false,
-      "tile": "#101014",
-      "match": ["mistral-vibe"]
+    "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+    "name": "vibe-herdr",
+    "version": "1.0.0",
+    "description": "Report Mistral Vibe sessions to Herdr: OSC 7501 app reports, TUI pane reports, and subagent mirror terminals.",
+    "keywords": [
+        "herdr",
+        "osc-7501",
+        "mistral-vibe",
+        "telemetry"
+    ],
+    "extensions": {
+        "ai.mistral.vibe": {
+            "schemaVersion": 1,
+            "displayName": "Herdr for Mistral Vibe"
+        }
     }
-  }
 }

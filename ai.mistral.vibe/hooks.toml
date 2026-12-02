@@ -1,0 +1,102 @@
+# Herdr hooks for Mistral Vibe. Commands run from the plugin root (cwd) set
+# by Vibe, so scripts are referenced relative to it.
+
+[[hooks]]
+name = "herdr-session-start"
+type = "session_start"
+match = "re:startup|resume|clear|fork"
+command = "bash hooks/herdr-agent-state.sh session"
+timeout = 10.0
+description = "Report the Vibe session identity and resume command to Herdr"
+
+[[hooks]]
+name = "herdr-working"
+type = "pre_agent"
+match = "main"
+command = "bash hooks/herdr-agent-state.sh working"
+timeout = 10.0
+description = "Report Vibe as working to Herdr"
+
+[[hooks]]
+name = "herdr-turn-end"
+type = "post_agent"
+match = "main"
+command = "bash hooks/herdr-agent-state.sh turn-end"
+timeout = 10.0
+description = "Report Vibe's turn as done to the Herdr app (idle for the Herdr TUI)"
+
+[[hooks]]
+name = "herdr-notifications"
+type = "notification"
+match = "re:approval_requested|question_asked|turn_completed|turn_failed"
+command = "bash hooks/herdr-agent-state.sh notify"
+timeout = 10.0
+description = "Report Vibe blocked on approvals and questions to Herdr, done when a turn completes or fails"
+
+[[hooks]]
+name = "herdr-resume-working"
+type = "post_tool"
+command = "bash hooks/herdr-agent-state.sh tool-done"
+timeout = 10.0
+description = "Report Vibe as working again once a blocked approval or question is answered"
+
+[[hooks]]
+name = "herdr-exit"
+type = "session_end"
+match = "exit"
+command = "bash hooks/herdr-agent-state.sh exit"
+timeout = 10.0
+description = "Release the Herdr pane when Vibe quits"
+
+[[hooks]]
+name = "herdr-sub-spawn"
+type = "pre_tool"
+match = "agents_spawn"
+command = "bash hooks/herdr-subagents.sh spawn"
+timeout = 10.0
+description = "Reserve a Herdr mirror terminal for a Vibe subagent"
+
+[[hooks]]
+name = "herdr-sub-spawn-result"
+type = "post_tool"
+match = "agents_spawn"
+command = "bash hooks/herdr-subagents.sh spawn-result"
+timeout = 10.0
+description = "Release a reserved Herdr mirror when the spawn failed"
+
+[[hooks]]
+name = "herdr-sub-start"
+type = "pre_agent"
+command = "bash hooks/herdr-subagents.sh start"
+timeout = 10.0
+description = "Start or refresh a subagent's Herdr mirror terminal"
+
+[[hooks]]
+name = "herdr-sub-end"
+type = "post_agent"
+command = "bash hooks/herdr-subagents.sh end"
+timeout = 10.0
+description = "Mark a subagent's Herdr mirror done"
+
+[[hooks]]
+name = "herdr-sub-notify"
+type = "notification"
+match = "re:approval_requested|question_asked"
+command = "bash hooks/herdr-subagents.sh notify"
+timeout = 10.0
+description = "Report a blocked Vibe subagent to its Herdr mirror"
+
+[[hooks]]
+name = "herdr-sub-tool"
+type = "post_tool"
+command = "bash hooks/herdr-subagents.sh tool"
+timeout = 10.0
+description = "Report a subagent working again to its Herdr mirror"
+
+[[hooks]]
+name = "herdr-sub-exit"
+type = "session_end"
+match = "exit"
+command = "bash hooks/herdr-subagents.sh exit"
+timeout = 10.0
+description = "End every subagent mirror when the Vibe session closes"

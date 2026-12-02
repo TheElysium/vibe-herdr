@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Herdr app: mirror Vibe subagents as Herdr sub-agent terminals (agent tree).
 #
-# Wired from the herdr-sub-* hooks in ~/.vibe/hooks.toml. App terminals only:
+# Wired from the herdr-sub-* hooks in the plugin's ai.mistral.vibe/hooks.toml. App terminals only:
 # does nothing inside the Herdr TUI (HERDR_ENV=1). Each agents.spawn reserves
 # a mirror; when the subagent's first turn starts (its pre_agent carries the
 # spawn message as its prompt), a Herdr terminal is created with `hc run`
@@ -10,7 +10,7 @@
 # into OSC 7501 reports on its own stdout. Subagent hook events (payload has
 # parent_session_id set) update the mirror's state file.
 #
-# State layout under ~/.vibe/hooks/.herdr-subs/<main session id>/:
+# State layout under ~/.vibe/herdr/subs/<main session id>/:
 #   pending/<mirror>        spawn message, waiting for its subagent to start
 #   titles/<mirror>         subagent name (OSC title, kept for reuse)
 #   map/<subagent session>  mirror driving that subagent
@@ -23,7 +23,7 @@ action="${1:-}"
 input=$(cat)
 
 hooks_dir=$(cd "$(dirname "$0")" && pwd)
-subs_root="$HOME/.vibe/hooks/.herdr-subs"
+subs_root="${VIBE_HERDR_STATE:-${VIBE_HOME:-$HOME/.vibe}/herdr}/subs"
 
 # ---------------------------------------------------------------- helpers
 

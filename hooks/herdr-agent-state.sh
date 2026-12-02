@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Herdr integration for Mistral Vibe (https://herdr.dev).
 #
-# Wired from the herdr-* hooks in ~/.vibe/hooks.toml. Two channels:
+# Wired from the herdr-* hooks in the plugin's ai.mistral.vibe/hooks.toml.
+# Two channels:
 #
 #  - Herdr app (herdr-core terminals): OSC 7501 reports written to /dev/tty,
 #    per https://control-codes.page/proposals/osc-7501/. Terminals that do
@@ -63,9 +64,16 @@ b64() {
 # Vibe console (the herdr-core ConPTY pane): herdr-osc.exe writes the report
 # to CONOUT$. Elsewhere, plain /dev/tty.
 osc() {
-  local exe="$HOME/.vibe/hooks/herdr-osc.exe" pids
+  # herdr-osc.exe is compiled by the vibe-herdr:setup skill into the installed
+  # plugin folder. PLUGIN_ROOT (the session's read-only copy) has it when the
+  # skill ran before the session started; otherwise fall back to the installed
+  # copy, which also covers the session that ran the skill.
+  local exe pids
+  exe="${PLUGIN_ROOT:-}/hooks/herdr-osc.exe"
+  [ -x "$exe" ] || exe="${VIBE_HOME:-$HOME/.vibe}/plugins/vibe-herdr/hooks/herdr-osc.exe"
   if [ -x "$exe" ]; then
     pids="$(cat /proc/$PPID/winpid 2>/dev/null) $(cat /proc/$$/winpid 2>/dev/null)"
+    # shellcheck disable=SC2086  # the two pids are separate args on purpose
     "$exe" "$1" $pids 2>/dev/null || true
   else
     printf '\033]7501;%s\a' "$1" >/dev/tty 2>/dev/null || true
@@ -89,9 +97,13 @@ osc_state() {
 # Per-terminal last reported state, to recover blocked -> working. In a
 # Herdr TUI pane the pane id is authoritative; herdr-core app terminals set
 # HC_TERMINAL_ID instead.
+# Plugin state root (cross-session, unlike the per-session PLUGIN_DATA):
+# the subagent mirrors reuse state across sessions and prune it themselves.
+state_root="${VIBE_HERDR_STATE:-${VIBE_HOME:-$HOME/.vibe}/herdr}"
+mkdir -p "$state_root" 2>/dev/null || true
 state_key=$(printf '%s' "${HERDR_PANE_ID:-${HC_TERMINAL_ID:-default}}" | tr -c 'A-Za-z0-9' '-')
-cli_state_file="$HOME/.vibe/hooks/.herdr-cli-$state_key"
-osc_state_file="$HOME/.vibe/hooks/.herdr-osc-$state_key"
+cli_state_file="$state_root/cli-$state_key"
+osc_state_file="$state_root/osc-$state_key"
 
 remember_cli_state() { printf '%s' "$1" >"$cli_state_file" 2>/dev/null || true; }
 read_cli_state() { cat "$cli_state_file" 2>/dev/null || true; }
